@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <main class="app">
+
+        <header class="header">
+            <div class="welcome">
+                <span>Добро пожаловать!</span>
+                <h1 id="cityName">Бишкек</h1>
+            </div>
+
+            <div class="header-actions">
+                <form id="searchForm" class="search">
+                    <input
+                        type="text"
+                        id="cityInput"
+                        placeholder="Введите город..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" aria-label="Найти город">⌕</button>
+                </form>
+
+                <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему">
+                    ☾
+                </button>
+            </div>
+        </header>
+
+        <div id="status" class="status" aria-live="polite"></div>
+
+        <section class="dashboard">
+
+            <div class="main-column">
+
+                <section class="weather-card">
+                    <div class="weather-info">
+                        <p id="currentDate" class="date">Загрузка...</p>
+                        <p id="weatherDescription" class="description">Облачно</p>
+                        <h2 id="temperature" class="temperature">--°</h2>
+                        <p id="feelsLike" class="feels-like">Ощущается как --°</p>
+                    </div>
+
+                    <div id="weatherIcon" class="weather-icon">☁️</div>
+                </section>
+
+                <section class="details-card">
+                    <div class="detail">
+                        <span class="detail-icon">♧</span>
+                        <strong id="wind">--</strong>
+                        <span>Ветер</span>
+                    </div>
+
+                    <div class="detail">
+                        <span class="detail-icon">◉</span>
+                        <strong id="humidity">--</strong>
+                        <span>Влажность</span>
+                    </div>
+
+                    <div class="detail">
+                        <span class="detail-icon">☂</span>
+                        <strong id="rain">--</strong>
+                        <span>Вероятность дождя</span>
+                    </div>
+                </section>
+
+                <section class="forecast-section">
+                    <div class="section-heading">
+                        <h2>Прогноз погоды</h2>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" data-tab="today">Сегодня</button>
+                        <button class="tab" data-tab="tomorrow">Завтра</button>
+                        <button class="tab" data-tab="next">3 дня</button>
+                    </div>
+
+                    <div id="hourlyForecast" class="hourly-list">
+                        <p class="empty">Загрузка прогноза...</p>
+                    </div>
+                </section>
+
+            </div>
+
+            <aside class="side-column">
+
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <h2>Температура сегодня</h2>
+                    </div>
+
+                    <div id="temperatureChart" class="chart">
+                        <p class="empty">Загрузка графика...</p>
+                    </div>
+                </section>
+
+                <section class="weekly-card">
+                    <div class="section-heading">
+                        <h2>Ближайшие дни</h2>
+                    </div>
+
+                    <div id="dailyForecast" class="daily-list">
+                        <p class="empty">Загрузка прогноза...</p>
+                    </div>
+                </section>
+
+            </aside>
+
+        </section>
+
+        <footer class="footer">
+            <span>Weather App</span>
+            <span>Данные: Open-Meteo API</span>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
