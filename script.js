@@ -1,9 +1,11 @@
 const API_URL = "https://api.open-meteo.com/v1/forecast";
 const GEO_URL = "https://geocoding-api.open-meteo.com/v1/search";
 
+const header = document.getElementById("header");
 const cityName = document.getElementById("cityName");
 const cityInput = document.getElementById("cityInput");
 const searchForm = document.getElementById("searchForm");
+const searchToggle = document.getElementById("searchToggle");
 const themeToggle = document.getElementById("themeToggle");
 const statusElement = document.getElementById("status");
 
@@ -23,40 +25,172 @@ const temperatureChart = document.getElementById("temperatureChart");
 
 const tabs = document.querySelectorAll(".tab");
 
+const CHART_W = 400;
+const CHART_H = 200;
+
 let weatherData = null;
 let activeTab = "today";
+let chartPoints = [];
 
 // WEATHER CODES
 
 function getWeatherInfo(code) {
     const weatherTypes = {
-        0: { text: "Ясно", icon: "☀️" },
-        1: { text: "Преимущественно ясно", icon: "🌤️" },
-        2: { text: "Переменная облачность", icon: "⛅" },
-        3: { text: "Облачно", icon: "☁️" },
-        45: { text: "Туман", icon: "🌫️" },
-        48: { text: "Изморозь", icon: "🌫️" },
-        51: { text: "Лёгкая морось", icon: "🌦️" },
-        53: { text: "Морось", icon: "🌦️" },
-        55: { text: "Сильная морось", icon: "🌧️" },
-        61: { text: "Небольшой дождь", icon: "🌧️" },
-        63: { text: "Дождь", icon: "🌧️" },
-        65: { text: "Сильный дождь", icon: "🌧️" },
-        71: { text: "Небольшой снег", icon: "🌨️" },
-        73: { text: "Снег", icon: "❄️" },
-        75: { text: "Сильный снег", icon: "❄️" },
-        80: { text: "Ливень", icon: "🌧️" },
-        81: { text: "Сильный ливень", icon: "🌧️" },
-        82: { text: "Очень сильный ливень", icon: "⛈️" },
-        95: { text: "Гроза", icon: "⛈️" },
-        96: { text: "Гроза с градом", icon: "⛈️" },
-        99: { text: "Сильная гроза", icon: "⛈️" }
+        0: { text: "Ясно", kind: "clear" },
+        1: { text: "Преимущественно ясно", kind: "partly" },
+        2: { text: "Переменная облачность", kind: "partly" },
+        3: { text: "Облачно", kind: "cloudy" },
+        45: { text: "Туман", kind: "fog" },
+        48: { text: "Изморозь", kind: "fog" },
+        51: { text: "Лёгкая морось", kind: "drizzle" },
+        53: { text: "Морось", kind: "drizzle" },
+        55: { text: "Сильная морось", kind: "rain" },
+        56: { text: "Ледяная морось", kind: "drizzle" },
+        57: { text: "Сильная ледяная морось", kind: "rain" },
+        61: { text: "Небольшой дождь", kind: "rain" },
+        63: { text: "Дождь", kind: "rain" },
+        65: { text: "Сильный дождь", kind: "rain" },
+        66: { text: "Ледяной дождь", kind: "rain" },
+        67: { text: "Сильный ледяной дождь", kind: "rain" },
+        71: { text: "Небольшой снег", kind: "snow" },
+        73: { text: "Снег", kind: "snow" },
+        75: { text: "Сильный снег", kind: "snow" },
+        77: { text: "Снежные зёрна", kind: "snow" },
+        80: { text: "Ливень", kind: "rain" },
+        81: { text: "Сильный ливень", kind: "rain" },
+        82: { text: "Очень сильный ливень", kind: "storm" },
+        85: { text: "Снегопад", kind: "snow" },
+        86: { text: "Сильный снегопад", kind: "snow" },
+        95: { text: "Гроза", kind: "storm" },
+        96: { text: "Гроза с градом", kind: "storm" },
+        99: { text: "Сильная гроза", kind: "storm" }
     };
 
     return weatherTypes[code] || {
         text: "Неизвестная погода",
-        icon: "🌡️"
+        kind: "cloudy"
     };
+}
+
+// ICONS
+
+const LINE_ICONS = {
+    clear: `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`,
+    partly: `<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>`,
+    cloudy: `<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>`,
+    fog: `<path d="M3 8h18M5 12h14M3 16h18M7 20h10"/>`,
+    drizzle: `<line x1="8" y1="19" x2="8" y2="21"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="16" y1="19" x2="16" y2="21"/><line x1="16" y1="13" x2="16" y2="15"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="12" y1="15" x2="12" y2="17"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>`,
+    rain: `<line x1="16" y1="13" x2="16" y2="21"/><line x1="8" y1="13" x2="8" y2="21"/><line x1="12" y1="15" x2="12" y2="23"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/>`,
+    snow: `<path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="8" y1="20" x2="8.01" y2="20"/><line x1="12" y1="18" x2="12.01" y2="18"/><line x1="12" y1="22" x2="12.01" y2="22"/><line x1="16" y1="16" x2="16.01" y2="16"/><line x1="16" y1="20" x2="16.01" y2="20"/>`,
+    storm: `<path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"/><polyline points="13 11 9 17 15 17 11 23"/>`
+};
+
+function lineIcon(kind) {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[kind] || LINE_ICONS.cloudy}</svg>`;
+}
+
+const MOON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS.clear}</svg>`;
+
+// BIG COLORED ICON (main card)
+
+const CLOUD_PATH = "M34 78H84A18 18 0 0 0 86 42A26 26 0 0 0 36 40A19 19 0 0 0 34 78Z";
+
+function cloudShape(transform) {
+    return `<path d="${CLOUD_PATH}" fill="var(--cloud)" transform="${transform}"/>`;
+}
+
+function sunShape(cx, cy, r) {
+    let rays = "";
+
+    for (let i = 0; i < 8; i++) {
+        const angle = (i * Math.PI) / 4;
+        const x1 = cx + Math.cos(angle) * (r + 6);
+        const y1 = cy + Math.sin(angle) * (r + 6);
+        const x2 = cx + Math.cos(angle) * (r + 12);
+        const y2 = cy + Math.sin(angle) * (r + 12);
+
+        rays += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    }
+
+    return `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--accent)"/>
+        <path d="${rays}" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    `;
+}
+
+function moonShape(cx, cy, size) {
+    const scale = size / 18;
+
+    return `
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+              fill="var(--accent)"
+              transform="translate(${cx - 12 * scale} ${cy - 12.4 * scale}) scale(${scale})"/>
+        <circle cx="${cx + size * 0.9}" cy="${cy - size * 0.5}" r="1.6" fill="var(--accent)"/>
+        <circle cx="${cx + size * 0.6}" cy="${cy - size * 0.95}" r="1.1" fill="var(--accent)"/>
+    `;
+}
+
+function skyBody(isDay, cx, cy, r) {
+    return isDay ? sunShape(cx, cy, r) : moonShape(cx, cy, r * 2.2);
+}
+
+function bigIcon(kind, isDay = true) {
+    let body = "";
+
+    switch (kind) {
+        case "clear":
+            body = skyBody(isDay, 60, 46, 20);
+            break;
+
+        case "partly":
+            body = skyBody(isDay, 82, 28, 15) +
+                cloudShape("translate(-4 6) scale(.9)");
+            break;
+
+        case "fog":
+            body = cloudShape("translate(6 -8) scale(.9)") + `
+                <g stroke="var(--cloud)" stroke-width="4" stroke-linecap="round">
+                    <path d="M28 70H92M38 79H82"/>
+                </g>`;
+            break;
+
+        case "drizzle":
+            body = cloudShape("translate(6 -8) scale(.9)") + `
+                <g stroke="var(--drop)" stroke-width="4" stroke-linecap="round">
+                    <path d="M42 72l-2 6M60 72l-2 6M78 72l-2 6M51 81l-2 6M69 81l-2 6"/>
+                </g>`;
+            break;
+
+        case "rain":
+            body = cloudShape("translate(6 -8) scale(.9)") + `
+                <g stroke="var(--drop)" stroke-width="4" stroke-linecap="round">
+                    <path d="M42 70l-4 11M60 70l-4 11M78 70l-4 11"/>
+                </g>`;
+            break;
+
+        case "snow":
+            body = cloudShape("translate(6 -8) scale(.9)") + `
+                <g fill="var(--drop)">
+                    <circle cx="42" cy="73" r="3.2"/>
+                    <circle cx="60" cy="80" r="3.2"/>
+                    <circle cx="78" cy="73" r="3.2"/>
+                    <circle cx="51" cy="87" r="3.2"/>
+                    <circle cx="69" cy="87" r="3.2"/>
+                </g>`;
+            break;
+
+        case "storm":
+            body = cloudShape("translate(6 -8) scale(.9)") +
+                `<path d="M64 60L48 79h11l-4 13 17-20H61z" fill="var(--accent)"/>`;
+            break;
+
+        default:
+            body = cloudShape("translate(0 -2)");
+    }
+
+    return `<svg viewBox="0 0 120 92" aria-hidden="true">${body}</svg>`;
 }
 
 // FORMAT DATE
@@ -76,6 +210,14 @@ function formatDay(dateString) {
 
     return date.toLocaleDateString("ru-RU", {
         weekday: "long"
+    });
+}
+
+function formatDayShort(dateString) {
+    const date = new Date(dateString + "T12:00:00");
+
+    return date.toLocaleDateString("ru-RU", {
+        weekday: "short"
     });
 }
 
@@ -121,7 +263,8 @@ async function getWeather(city) {
                 "apparent_temperature",
                 "precipitation",
                 "weather_code",
-                "wind_speed_10m"
+                "wind_speed_10m",
+                "is_day"
             ].join(","),
             hourly: [
                 "temperature_2m",
@@ -151,7 +294,10 @@ async function getWeather(city) {
         cityName.textContent = location.name;
 
         if (location.country) {
-            cityName.textContent += `, ${location.country}`;
+            const country = document.createElement("span");
+            country.className = "country";
+            country.textContent = `, ${location.country}`;
+            cityName.appendChild(country);
         }
 
         statusElement.textContent = "";
@@ -177,7 +323,7 @@ function renderWeather() {
         `${Math.round(current.temperature_2m)}°C`;
 
     descriptionElement.textContent = info.text;
-    weatherIconElement.textContent = info.icon;
+    weatherIconElement.innerHTML = bigIcon(info.kind, current.is_day === 1);
 
     feelsLikeElement.textContent =
         `Ощущается как ${Math.round(current.apparent_temperature)}°C`;
@@ -207,85 +353,92 @@ function renderWeather() {
     renderTemperatureChart();
 }
 
+// FORECAST CARD
+
+function createForecastCard(timeText, kind, tempText, extraText, isDayCard = false) {
+    const card = document.createElement("div");
+    card.className = isDayCard ? "hour-card day-card" : "hour-card";
+
+    const time = document.createElement("div");
+    time.className = "hour-time";
+    time.textContent = timeText;
+
+    const icon = document.createElement("div");
+    icon.className = "hour-icon";
+    icon.innerHTML = lineIcon(kind);
+
+    const temp = document.createElement("div");
+    temp.className = "hour-temp";
+    temp.textContent = tempText;
+
+    const extra = document.createElement("div");
+    extra.className = "hour-rain";
+    extra.textContent = extraText;
+
+    card.append(time, icon, temp, extra);
+
+    return card;
+}
+
 // RENDER HOURLY FORECAST
 
 function renderHourlyForecast() {
     if (!weatherData) return;
-
-    const hourly = weatherData.hourly;
-    const today = weatherData.current.time.split("T")[0];
-
-    let items = [];
-
-    if (activeTab === "today") {
-        items = hourly.time
-            .map((time, index) => ({ time, index }))
-            .filter(item => item.time.startsWith(today))
-            .slice(0, 24);
-    }
-
-    if (activeTab === "tomorrow") {
-        const tomorrow = weatherData.daily.time[1];
-
-        items = hourly.time
-            .map((time, index) => ({ time, index }))
-            .filter(item => item.time.startsWith(tomorrow))
-            .slice(0, 24);
-    }
 
     if (activeTab === "next") {
         renderNextDays();
         return;
     }
 
-    hourlyForecast.innerHTML = "";
+    const hourly = weatherData.hourly;
+    let indexes = [];
 
-    if (items.length === 0) {
+    if (activeTab === "today") {
+        // Начинаем с текущего часа и показываем 12 часов вперёд
+        const currentHour = weatherData.current.time.slice(0, 13);
+
+        const start = Math.max(
+            0,
+            hourly.time.findIndex(time => time.slice(0, 13) === currentHour)
+        );
+
+        indexes = hourly.time
+            .map((_, index) => index)
+            .slice(start, start + 12);
+    }
+
+    if (activeTab === "tomorrow") {
+        // Весь завтрашний день с шагом 2 часа
+        const tomorrow = weatherData.daily.time[1];
+
+        indexes = hourly.time
+            .map((time, index) => ({ time, index }))
+            .filter(item => item.time.startsWith(tomorrow))
+            .filter((_, number) => number % 2 === 0)
+            .map(item => item.index);
+    }
+
+    hourlyForecast.innerHTML = "";
+    hourlyForecast.scrollLeft = 0;
+
+    if (indexes.length === 0) {
         hourlyForecast.innerHTML =
             '<p class="empty">Нет данных прогноза.</p>';
         return;
     }
 
-    // На маленьком экране показываем первые 4 часа,
-    // на широком экране CSS позволяет видеть больше карточек.
-    const visibleItems = items.slice(0, 12);
-
-    visibleItems.forEach(({ time, index }) => {
+    indexes.forEach(index => {
         const info = getWeatherInfo(hourly.weather_code[index]);
-
-        const temp = Math.round(
-            hourly.temperature_2m[index]
-        );
-
         const rain = hourly.precipitation_probability[index];
 
-        const card = document.createElement("div");
-        card.className = "hour-card";
-
-        const timeElement = document.createElement("div");
-        timeElement.className = "hour-time";
-        timeElement.textContent = formatHour(time);
-
-        const iconElement = document.createElement("div");
-        iconElement.className = "hour-icon";
-        iconElement.textContent = info.icon;
-
-        const tempElement = document.createElement("div");
-        tempElement.className = "hour-temp";
-        tempElement.textContent = `${temp}°`;
-
-        const rainElement = document.createElement("div");
-        rainElement.className = "hour-rain";
-        rainElement.textContent = `Дождь ${rain ?? 0}%`;
-
-        card.append(
-            timeElement,
-            iconElement,
-            tempElement,
-            rainElement
+        hourlyForecast.appendChild(
+            createForecastCard(
+                formatHour(hourly.time[index]),
+                info.kind,
+                `${Math.round(hourly.temperature_2m[index])}°`,
+                `Дождь ${rain ?? 0}%`
+            )
         );
-
-        hourlyForecast.appendChild(card);
     });
 }
 
@@ -295,33 +448,20 @@ function renderNextDays() {
     const daily = weatherData.daily;
 
     hourlyForecast.innerHTML = "";
+    hourlyForecast.scrollLeft = 0;
 
     for (let i = 1; i <= 3; i++) {
         const info = getWeatherInfo(daily.weather_code[i]);
 
-        const card = document.createElement("div");
-        card.className = "hour-card";
-
-        const time = document.createElement("div");
-        time.className = "hour-time";
-        time.textContent = formatDay(daily.time[i]);
-
-        const icon = document.createElement("div");
-        icon.className = "hour-icon";
-        icon.textContent = info.icon;
-
-        const temp = document.createElement("div");
-        temp.className = "hour-temp";
-        temp.textContent =
-            `${Math.round(daily.temperature_2m_max[i])}°`;
-
-        const rain = document.createElement("div");
-        rain.className = "hour-rain";
-        rain.textContent =
-            `Мин. ${Math.round(daily.temperature_2m_min[i])}°`;
-
-        card.append(time, icon, temp, rain);
-        hourlyForecast.appendChild(card);
+        hourlyForecast.appendChild(
+            createForecastCard(
+                formatDayShort(daily.time[i]),
+                info.kind,
+                `${Math.round(daily.temperature_2m_max[i])}°`,
+                `Мин. ${Math.round(daily.temperature_2m_min[i])}°`,
+                true
+            )
+        );
     }
 }
 
@@ -348,7 +488,8 @@ function renderDailyForecast() {
         weather.className = "daily-weather";
 
         const icon = document.createElement("span");
-        icon.textContent = info.icon;
+        icon.className = "daily-icon";
+        icon.innerHTML = lineIcon(info.kind);
 
         const description = document.createElement("span");
         description.textContent = info.text;
@@ -372,6 +513,50 @@ function renderDailyForecast() {
 
 // TEMPERATURE CHART
 
+function smoothPath(points) {
+    let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i - 1] || points[i];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2] || p2;
+
+        const c1x = p1.x + (p2.x - p0.x) / 6;
+        const c1y = p1.y + (p2.y - p0.y) / 6;
+        const c2x = p2.x - (p3.x - p1.x) / 6;
+        const c2y = p2.y - (p3.y - p1.y) / 6;
+
+        path += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+
+    return path;
+}
+
+function selectChartPoint(index) {
+    if (chartPoints.length === 0) return;
+
+    const dot = document.getElementById("chartDot");
+    const tip = document.getElementById("chartTip");
+
+    if (!dot || !tip) return;
+
+    const safeIndex = Math.max(0, Math.min(chartPoints.length - 1, index));
+    const point = chartPoints[safeIndex];
+
+    const left = (point.x / CHART_W) * 100;
+    const top = (point.y / CHART_H) * 100;
+
+    dot.style.left = `${left}%`;
+    dot.style.top = `${top}%`;
+
+    tip.style.left = `clamp(36px, ${left}%, calc(100% - 36px))`;
+    tip.style.top = `${top}%`;
+
+    tip.querySelector("span").textContent = point.time.replace(":", " : ");
+    tip.querySelector("strong").textContent = `${point.temp}°`;
+}
+
 function renderTemperatureChart() {
     if (!weatherData) return;
 
@@ -383,9 +568,7 @@ function renderTemperatureChart() {
             time,
             temp: hourly.temperature_2m[index]
         }))
-        .filter(item => item.time.startsWith(today))
-        .filter((item, index) => index % 3 === 0)
-        .slice(0, 8);
+        .filter(item => item.time.startsWith(today));
 
     if (values.length < 2) {
         temperatureChart.innerHTML =
@@ -393,85 +576,91 @@ function renderTemperatureChart() {
         return;
     }
 
-    const width = 500;
-    const height = 180;
-    const padding = 25;
+    const top = 58;
+    const bottom = 150;
 
     const temps = values.map(item => item.temp);
-    const min = Math.min(...temps) - 2;
-    const max = Math.max(...temps) + 2;
-    const range = max - min || 1;
+    const min = Math.min(...temps);
+    const max = Math.max(...temps);
 
-    const points = values.map((item, index) => {
-        const x = padding +
-            (index / (values.length - 1)) * (width - padding * 2);
+    // Минимальный размах, чтобы ровная температура не давала плоскую линию
+    const span = Math.max(max - min, 6);
+    const low = (min + max) / 2 - span / 2;
 
-        const y = height - padding -
-            ((item.temp - min) / range) * (height - padding * 2);
+    chartPoints = values.map((item, index) => ({
+        x: (index / (values.length - 1)) * CHART_W,
+        y: bottom - ((item.temp - low) / span) * (bottom - top),
+        temp: Math.round(item.temp),
+        time: formatHour(item.time)
+    }));
 
-        return { x, y, temp: Math.round(item.temp), time: formatHour(item.time) };
-    });
+    const line = smoothPath(chartPoints);
+    const area = `${line} L ${CHART_W} ${CHART_H} L 0 ${CHART_H} Z`;
 
-    const line = points
-        .map((point, index) =>
-            `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
-        )
-        .join(" ");
-
-    const area = `
-        ${line}
-        L ${points[points.length - 1].x} ${height - padding}
-        L ${points[0].x} ${height - padding}
-        Z
-    `;
-
-    const circles = points.map(point => `
-        <circle
-            cx="${point.x}"
-            cy="${point.y}"
-            r="4"
-            fill="var(--text)"
-            stroke="var(--surface)"
-            stroke-width="2"
-        />
-    `).join("");
-
-    const labels = points.map(point => `
-        <text
-            x="${point.x}"
-            y="${height - 4}"
-            text-anchor="middle"
-            class="chart-label"
-        >
-            ${point.time}
-        </text>
-    `).join("");
+    const labels = chartPoints
+        .map((point, index) => ({ point, index }))
+        .filter(item => item.index % 4 === 0)
+        .map(({ point }, number) => `
+            <span class="chart-label ${number === 0 ? "first" : ""}"
+                  style="left: ${(point.x / CHART_W) * 100}%">
+                ${point.time}
+            </span>
+        `)
+        .join("");
 
     temperatureChart.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" role="img"
-             aria-label="График температуры по часам">
-            <defs>
-                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="var(--muted)" stop-opacity="0.35"/>
-                    <stop offset="100%" stop-color="var(--muted)" stop-opacity="0.02"/>
-                </linearGradient>
-            </defs>
+        <div class="chart-inner" id="chartInner">
+            <svg viewBox="0 0 ${CHART_W} ${CHART_H}"
+                 preserveAspectRatio="none"
+                 role="img"
+                 aria-label="График температуры по часам">
+                <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style="stop-color: var(--chart-fill-top)"/>
+                        <stop offset="100%" style="stop-color: var(--chart-fill-bottom)"/>
+                    </linearGradient>
+                </defs>
 
-            <path d="${area}" fill="url(#chartGradient)"/>
+                <path d="${area}" fill="url(#chartGradient)"/>
+                <path class="chart-line" d="${line}"/>
+            </svg>
 
-            <path
-                d="${line}"
-                fill="none"
-                stroke="var(--muted)"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
-
-            ${circles}
             ${labels}
-        </svg>
+
+            <div class="chart-dot" id="chartDot"></div>
+
+            <div class="chart-tip" id="chartTip">
+                <span></span>
+                <strong></strong>
+            </div>
+        </div>
     `;
+
+    const currentHour = weatherData.current.time.slice(0, 13);
+
+    const currentIndex = Math.max(
+        0,
+        values.findIndex(item => item.time.slice(0, 13) === currentHour)
+    );
+
+    selectChartPoint(currentIndex);
+
+    const inner = document.getElementById("chartInner");
+
+    const pick = event => {
+        const rect = inner.getBoundingClientRect();
+        const share = (event.clientX - rect.left) / rect.width;
+
+        selectChartPoint(Math.round(share * (chartPoints.length - 1)));
+    };
+
+    inner.addEventListener("pointerdown", pick);
+
+    inner.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse" || event.buttons) {
+            pick(event);
+        }
+    });
 }
 
 // TABS
@@ -490,6 +679,16 @@ tabs.forEach(tab => {
 
 // CITY SEARCH
 
+searchToggle.addEventListener("click", () => {
+    const isOpen = header.classList.toggle("search-open");
+
+    searchToggle.setAttribute("aria-expanded", String(isOpen));
+
+    if (isOpen) {
+        cityInput.focus();
+    }
+});
+
 searchForm.addEventListener("submit", event => {
     event.preventDefault();
 
@@ -503,6 +702,9 @@ searchForm.addEventListener("submit", event => {
 
     getWeather(city);
     cityInput.value = "";
+
+    header.classList.remove("search-open");
+    searchToggle.setAttribute("aria-expanded", "false");
 });
 
 // LIGHT AND DARK MODE
@@ -510,8 +712,7 @@ searchForm.addEventListener("submit", event => {
 function setTheme(theme) {
     document.body.classList.toggle("dark", theme === "dark");
 
-    themeToggle.textContent =
-        theme === "dark" ? "☀" : "☾";
+    themeToggle.innerHTML = theme === "dark" ? SUN_ICON : MOON_ICON;
 
     localStorage.setItem("weatherTheme", theme);
 }
