@@ -2,19 +2,19 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Weather App</title>
     <link rel="icon" type="image/jpeg" href="icon.jpg">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <main class="app">
 
-        <header class="header">
+        <header class="header" id="header">
             <div class="welcome">
                 <span>Добро пожаловать!</span>
                 <h1 id="cityName">Бишкек</h1>
@@ -29,12 +29,16 @@
                         autocomplete="off"
                         required
                     >
-                    <button type="submit" aria-label="Найти город">⌕</button>
+                    <button type="submit" aria-label="Найти город">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    </button>
                 </form>
 
-                <button id="themeToggle" class="theme-toggle" aria-label="Переключить тему">
-                    ☾
+                <button id="searchToggle" class="icon-btn search-toggle" type="button" aria-label="Поиск города" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 </button>
+
+                <button id="themeToggle" class="icon-btn theme-toggle" type="button" aria-label="Переключить тему"></button>
             </div>
         </header>
 
@@ -52,26 +56,35 @@
                         <p id="feelsLike" class="feels-like">Ощущается как --°</p>
                     </div>
 
-                    <div id="weatherIcon" class="weather-icon">☁️</div>
+                    <div id="weatherIcon" class="weather-icon"></div>
                 </section>
 
                 <section class="details-card">
                     <div class="detail">
-                        <span class="detail-icon">♧</span>
+                        <span class="detail-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                        </span>
                         <strong id="wind">--</strong>
-                        <span>Ветер</span>
+                        <span class="detail-label">Ветер</span>
                     </div>
 
                     <div class="detail">
-                        <span class="detail-icon">◉</span>
+                        <span class="detail-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                        </span>
                         <strong id="humidity">--</strong>
-                        <span>Влажность</span>
+                        <span class="detail-label">Влажность</span>
                     </div>
 
                     <div class="detail">
-                        <span class="detail-icon">☂</span>
+                        <span class="detail-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="16" y1="13" x2="16" y2="21"/><line x1="8" y1="13" x2="8" y2="21"/><line x1="12" y1="15" x2="12" y2="23"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>
+                        </span>
                         <strong id="rain">--</strong>
-                        <span>Вероятность дождя</span>
+                        <span class="detail-label">
+                            <span class="full">Вероятность дождя</span>
+                            <span class="short">Дождь</span>
+                        </span>
                     </div>
                 </section>
 
