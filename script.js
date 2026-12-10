@@ -94,11 +94,12 @@ const MOON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS.clear}</svg>`;
 
 // BIG COLORED ICON (main card)
+// Цвета задаются CSS-классами (.ic-cloud, .ic-accent и т.д. в style.css)
 
 const CLOUD_PATH = "M34 78H84A18 18 0 0 0 86 42A26 26 0 0 0 36 40A19 19 0 0 0 34 78Z";
 
 function cloudShape(transform) {
-    return `<path d="${CLOUD_PATH}" fill="var(--cloud)" transform="${transform}"/>`;
+    return `<path class="ic-cloud" d="${CLOUD_PATH}" transform="${transform}"/>`;
 }
 
 function sunShape(cx, cy, r) {
@@ -115,8 +116,8 @@ function sunShape(cx, cy, r) {
     }
 
     return `
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--accent)"/>
-        <path d="${rays}" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle class="ic-accent" cx="${cx}" cy="${cy}" r="${r}"/>
+        <path class="ic-accent-stroke" d="${rays}" fill="none" stroke-width="4" stroke-linecap="round"/>
     `;
 }
 
@@ -124,11 +125,11 @@ function moonShape(cx, cy, size) {
     const scale = size / 18;
 
     return `
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-              fill="var(--accent)"
+        <path class="ic-accent"
+              d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
               transform="translate(${cx - 12 * scale} ${cy - 12.4 * scale}) scale(${scale})"/>
-        <circle cx="${cx + size * 0.9}" cy="${cy - size * 0.5}" r="1.6" fill="var(--accent)"/>
-        <circle cx="${cx + size * 0.6}" cy="${cy - size * 0.95}" r="1.1" fill="var(--accent)"/>
+        <circle class="ic-accent" cx="${cx + size * 0.9}" cy="${cy - size * 0.5}" r="1.6"/>
+        <circle class="ic-accent" cx="${cx + size * 0.6}" cy="${cy - size * 0.95}" r="1.1"/>
     `;
 }
 
@@ -151,28 +152,28 @@ function bigIcon(kind, isDay = true) {
 
         case "fog":
             body = cloudShape("translate(6 -8) scale(.9)") + `
-                <g stroke="var(--cloud)" stroke-width="4" stroke-linecap="round">
+                <g class="ic-cloud-stroke" fill="none" stroke-width="4" stroke-linecap="round">
                     <path d="M28 70H92M38 79H82"/>
                 </g>`;
             break;
 
         case "drizzle":
             body = cloudShape("translate(6 -8) scale(.9)") + `
-                <g stroke="var(--drop)" stroke-width="4" stroke-linecap="round">
+                <g class="ic-drop-stroke" fill="none" stroke-width="4" stroke-linecap="round">
                     <path d="M42 72l-2 6M60 72l-2 6M78 72l-2 6M51 81l-2 6M69 81l-2 6"/>
                 </g>`;
             break;
 
         case "rain":
             body = cloudShape("translate(6 -8) scale(.9)") + `
-                <g stroke="var(--drop)" stroke-width="4" stroke-linecap="round">
+                <g class="ic-drop-stroke" fill="none" stroke-width="4" stroke-linecap="round">
                     <path d="M42 70l-4 11M60 70l-4 11M78 70l-4 11"/>
                 </g>`;
             break;
 
         case "snow":
             body = cloudShape("translate(6 -8) scale(.9)") + `
-                <g fill="var(--drop)">
+                <g class="ic-drop">
                     <circle cx="42" cy="73" r="3.2"/>
                     <circle cx="60" cy="80" r="3.2"/>
                     <circle cx="78" cy="73" r="3.2"/>
@@ -183,14 +184,14 @@ function bigIcon(kind, isDay = true) {
 
         case "storm":
             body = cloudShape("translate(6 -8) scale(.9)") +
-                `<path d="M64 60L48 79h11l-4 13 17-20H61z" fill="var(--accent)"/>`;
+                `<path class="ic-accent" d="M64 60L48 79h11l-4 13 17-20H61z"/>`;
             break;
 
         default:
             body = cloudShape("translate(0 -2)");
     }
 
-    return `<svg viewBox="0 0 120 92" aria-hidden="true">${body}</svg>`;
+    return `<svg viewBox="0 0 120 92" width="120" height="92" aria-hidden="true">${body}</svg>`;
 }
 
 // FORMAT DATE
@@ -436,297 +437,4 @@ function renderHourlyForecast() {
                 formatHour(hourly.time[index]),
                 info.kind,
                 `${Math.round(hourly.temperature_2m[index])}°`,
-                `Дождь ${rain ?? 0}%`
-            )
-        );
-    });
-}
-
-// RENDER NEXT THREE DAYS IN TAB
-
-function renderNextDays() {
-    const daily = weatherData.daily;
-
-    hourlyForecast.innerHTML = "";
-    hourlyForecast.scrollLeft = 0;
-
-    for (let i = 1; i <= 3; i++) {
-        const info = getWeatherInfo(daily.weather_code[i]);
-
-        hourlyForecast.appendChild(
-            createForecastCard(
-                formatDayShort(daily.time[i]),
-                info.kind,
-                `${Math.round(daily.temperature_2m_max[i])}°`,
-                `Мин. ${Math.round(daily.temperature_2m_min[i])}°`,
-                true
-            )
-        );
-    }
-}
-
-// RENDER DAILY FORECAST
-
-function renderDailyForecast() {
-    if (!weatherData) return;
-
-    const daily = weatherData.daily;
-
-    dailyForecast.innerHTML = "";
-
-    for (let i = 1; i <= 3; i++) {
-        const info = getWeatherInfo(daily.weather_code[i]);
-
-        const item = document.createElement("div");
-        item.className = "daily-item";
-
-        const day = document.createElement("span");
-        day.className = "daily-day";
-        day.textContent = formatDay(daily.time[i]);
-
-        const weather = document.createElement("div");
-        weather.className = "daily-weather";
-
-        const icon = document.createElement("span");
-        icon.className = "daily-icon";
-        icon.innerHTML = lineIcon(info.kind);
-
-        const description = document.createElement("span");
-        description.textContent = info.text;
-
-        weather.append(icon, description);
-
-        const temp = document.createElement("div");
-        temp.className = "daily-temp";
-
-        const max = Math.round(daily.temperature_2m_max[i]);
-        const min = Math.round(daily.temperature_2m_min[i]);
-
-        temp.innerHTML = `
-            ${max}° <span>${min}°</span>
-        `;
-
-        item.append(day, weather, temp);
-        dailyForecast.appendChild(item);
-    }
-}
-
-// TEMPERATURE CHART
-
-function smoothPath(points) {
-    let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
-
-    for (let i = 0; i < points.length - 1; i++) {
-        const p0 = points[i - 1] || points[i];
-        const p1 = points[i];
-        const p2 = points[i + 1];
-        const p3 = points[i + 2] || p2;
-
-        const c1x = p1.x + (p2.x - p0.x) / 6;
-        const c1y = p1.y + (p2.y - p0.y) / 6;
-        const c2x = p2.x - (p3.x - p1.x) / 6;
-        const c2y = p2.y - (p3.y - p1.y) / 6;
-
-        path += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-    }
-
-    return path;
-}
-
-function selectChartPoint(index) {
-    if (chartPoints.length === 0) return;
-
-    const dot = document.getElementById("chartDot");
-    const tip = document.getElementById("chartTip");
-
-    if (!dot || !tip) return;
-
-    const safeIndex = Math.max(0, Math.min(chartPoints.length - 1, index));
-    const point = chartPoints[safeIndex];
-
-    const left = (point.x / CHART_W) * 100;
-    const top = (point.y / CHART_H) * 100;
-
-    dot.style.left = `${left}%`;
-    dot.style.top = `${top}%`;
-
-    tip.style.left = `clamp(36px, ${left}%, calc(100% - 36px))`;
-    tip.style.top = `${top}%`;
-
-    tip.querySelector("span").textContent = point.time.replace(":", " : ");
-    tip.querySelector("strong").textContent = `${point.temp}°`;
-}
-
-function renderTemperatureChart() {
-    if (!weatherData) return;
-
-    const hourly = weatherData.hourly;
-    const today = weatherData.current.time.split("T")[0];
-
-    const values = hourly.time
-        .map((time, index) => ({
-            time,
-            temp: hourly.temperature_2m[index]
-        }))
-        .filter(item => item.time.startsWith(today));
-
-    if (values.length < 2) {
-        temperatureChart.innerHTML =
-            '<p class="empty">Недостаточно данных для графика.</p>';
-        return;
-    }
-
-    const top = 58;
-    const bottom = 150;
-
-    const temps = values.map(item => item.temp);
-    const min = Math.min(...temps);
-    const max = Math.max(...temps);
-
-    // Минимальный размах, чтобы ровная температура не давала плоскую линию
-    const span = Math.max(max - min, 6);
-    const low = (min + max) / 2 - span / 2;
-
-    chartPoints = values.map((item, index) => ({
-        x: (index / (values.length - 1)) * CHART_W,
-        y: bottom - ((item.temp - low) / span) * (bottom - top),
-        temp: Math.round(item.temp),
-        time: formatHour(item.time)
-    }));
-
-    const line = smoothPath(chartPoints);
-    const area = `${line} L ${CHART_W} ${CHART_H} L 0 ${CHART_H} Z`;
-
-    const labels = chartPoints
-        .map((point, index) => ({ point, index }))
-        .filter(item => item.index % 4 === 0)
-        .map(({ point }, number) => `
-            <span class="chart-label ${number === 0 ? "first" : ""}"
-                  style="left: ${(point.x / CHART_W) * 100}%">
-                ${point.time}
-            </span>
-        `)
-        .join("");
-
-    temperatureChart.innerHTML = `
-        <div class="chart-inner" id="chartInner">
-            <svg viewBox="0 0 ${CHART_W} ${CHART_H}"
-                 preserveAspectRatio="none"
-                 role="img"
-                 aria-label="График температуры по часам">
-                <defs>
-                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" style="stop-color: var(--chart-fill-top)"/>
-                        <stop offset="100%" style="stop-color: var(--chart-fill-bottom)"/>
-                    </linearGradient>
-                </defs>
-
-                <path d="${area}" fill="url(#chartGradient)"/>
-                <path class="chart-line" d="${line}"/>
-            </svg>
-
-            ${labels}
-
-            <div class="chart-dot" id="chartDot"></div>
-
-            <div class="chart-tip" id="chartTip">
-                <span></span>
-                <strong></strong>
-            </div>
-        </div>
-    `;
-
-    const currentHour = weatherData.current.time.slice(0, 13);
-
-    const currentIndex = Math.max(
-        0,
-        values.findIndex(item => item.time.slice(0, 13) === currentHour)
-    );
-
-    selectChartPoint(currentIndex);
-
-    const inner = document.getElementById("chartInner");
-
-    const pick = event => {
-        const rect = inner.getBoundingClientRect();
-        const share = (event.clientX - rect.left) / rect.width;
-
-        selectChartPoint(Math.round(share * (chartPoints.length - 1)));
-    };
-
-    inner.addEventListener("pointerdown", pick);
-
-    inner.addEventListener("pointermove", event => {
-        if (event.pointerType === "mouse" || event.buttons) {
-            pick(event);
-        }
-    });
-}
-
-// TABS
-
-tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-        tabs.forEach(item => item.classList.remove("active"));
-
-        tab.classList.add("active");
-
-        activeTab = tab.dataset.tab;
-
-        renderHourlyForecast();
-    });
-});
-
-// CITY SEARCH
-
-searchToggle.addEventListener("click", () => {
-    const isOpen = header.classList.toggle("search-open");
-
-    searchToggle.setAttribute("aria-expanded", String(isOpen));
-
-    if (isOpen) {
-        cityInput.focus();
-    }
-});
-
-searchForm.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const city = cityInput.value.trim();
-
-    if (city.length < 2) {
-        statusElement.textContent = "Введи название города.";
-        statusElement.classList.add("error");
-        return;
-    }
-
-    getWeather(city);
-    cityInput.value = "";
-
-    header.classList.remove("search-open");
-    searchToggle.setAttribute("aria-expanded", "false");
-});
-
-// LIGHT AND DARK MODE
-
-function setTheme(theme) {
-    document.body.classList.toggle("dark", theme === "dark");
-
-    themeToggle.innerHTML = theme === "dark" ? SUN_ICON : MOON_ICON;
-
-    localStorage.setItem("weatherTheme", theme);
-}
-
-const savedTheme = localStorage.getItem("weatherTheme") || "light";
-
-setTheme(savedTheme);
-
-themeToggle.addEventListener("click", () => {
-    const isDark = document.body.classList.contains("dark");
-
-    setTheme(isDark ? "light" : "dark");
-});
-
-// START APP
-
-getWeather("Bishkek");
+                `Дождь
