@@ -554,17 +554,27 @@ svg {
     }
 }
 
-/* MOBILE: макет Figma 390px */
+/* MOBILE: макет Figma 390px.
+   Здесь 1rem = 10px макета. Размеры привязаны к ширине экрана
+   и не растут выше 390px, поэтому пропорции всегда как в шаблоне. */
 
 @media (max-width: 600px) {
     :root {
         --background: #ffffff;
     }
 
+    html {
+        font-size: calc(min(100vw, 390px) / 39);
+    }
+
     .app {
+        --pad: calc(max(0px, (100vw - 390px) / 2) + 2.4rem);
         width: 100%;
-        max-width: 430px;
-        padding: calc(22px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+        max-width: none;
+        padding:
+            calc(2.2rem + env(safe-area-inset-top))
+            var(--pad)
+            calc(2.8rem + env(safe-area-inset-bottom));
     }
 
     /* Header */
@@ -572,8 +582,8 @@ svg {
     .header {
         flex-wrap: wrap;
         align-items: flex-start;
-        gap: 0 8px;
-        margin-bottom: 32px;
+        gap: 0 0.8rem;
+        margin-bottom: 3.2rem;
     }
 
     .header-actions {
@@ -586,12 +596,12 @@ svg {
     }
 
     .welcome span {
-        font-size: 10px;
-        margin-bottom: 4px;
+        font-size: 1.1rem;
+        margin-bottom: 0.4rem;
     }
 
     .welcome h1 {
-        font-size: 16px;
+        font-size: 1.7rem;
         font-weight: 500;
     }
 
@@ -603,8 +613,8 @@ svg {
     .theme-toggle,
     .search-toggle {
         display: grid;
-        width: 32px;
-        height: 32px;
+        width: 3.2rem;
+        height: 3.2rem;
         border: none;
         border-radius: 50%;
         background: transparent;
@@ -612,18 +622,18 @@ svg {
     }
 
     .icon-btn svg {
-        width: 20px;
-        height: 20px;
+        width: 2rem;
+        height: 2rem;
     }
 
     .search {
         display: none;
         order: 5;
         width: 100%;
-        margin-top: 16px;
-        padding: 4px 6px 4px 14px;
+        margin-top: 1.6rem;
+        padding: 0.4rem 0.6rem 0.4rem 1.4rem;
         border: none;
-        border-radius: 14px;
+        border-radius: 1.4rem;
         background: var(--card);
     }
 
@@ -631,235 +641,17 @@ svg {
         display: flex;
     }
 
+    .search input {
+        font-size: 16px; /* меньше нельзя: iPhone приближает страницу при вводе */
+    }
+
     .search button {
+        width: 3.4rem;
+        height: 3.4rem;
         background: transparent;
     }
 
-    /* Main card */
-
-    .dashboard {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+    .search button svg {
+        width: 2rem;
+        height: 2rem;
     }
-
-    .main-column {
-        gap: 20px;
-    }
-
-    .weather-card {
-        min-height: 149px;
-        padding: 0 30px 0 22px;
-        border-radius: 26px;
-        box-shadow: none;
-    }
-
-    .date {
-        font-size: 10px;
-        margin-bottom: 8px;
-    }
-
-    .description {
-        font-size: 14px;
-        font-weight: 500;
-        margin-bottom: 4px;
-    }
-
-    .temperature {
-        font-size: 40px;
-        font-weight: 500;
-        letter-spacing: -1px;
-    }
-
-    .feels-like {
-        display: none;
-    }
-
-    .weather-icon {
-        width: 92px;
-    }
-
-    /* Details */
-
-    .details-card {
-        padding: 20px 4px 16px;
-        border-radius: 24px;
-        box-shadow: none;
-    }
-
-    .detail {
-        gap: 6px;
-    }
-
-    .detail-icon svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    .detail strong {
-        font-size: 13px;
-        font-weight: 500;
-    }
-
-    .detail-label {
-        font-size: 10px;
-    }
-
-    .detail-label .full {
-        display: none;
-    }
-
-    .detail-label .short {
-        display: inline;
-    }
-
-    /* Forecast: без карточки и заголовка, как в макете */
-
-    .forecast-section {
-        margin-top: 19px;
-        padding: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .forecast-section .section-heading {
-        display: none;
-    }
-
-    .tabs {
-        gap: 17px;
-        margin-bottom: 17px;
-        border-bottom: none;
-    }
-
-    .tab {
-        padding-bottom: 14px;
-        font-size: 13px;
-    }
-
-    .tab.active::after {
-        width: 4px;
-        height: 4px;
-        bottom: 2px;
-    }
-
-    .hourly-list {
-        display: flex;
-        gap: 12px;
-        margin: 0 -24px;
-        padding: 0 24px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .hourly-list::-webkit-scrollbar {
-        display: none;
-    }
-
-    .hourly-list .empty {
-        flex: 1;
-    }
-
-    .hour-card {
-        flex: 0 0 calc((100% - 36px) / 4);
-        padding: 16px 0 14px;
-        border-radius: 18px;
-    }
-
-    .hour-card .hour-time {
-        font-size: 10px;
-        color: var(--text);
-    }
-
-    .hour-card .hour-icon {
-        margin: 10px 0;
-    }
-
-    .hour-card .hour-icon svg {
-        width: 18px;
-        height: 18px;
-    }
-
-    .hour-card .hour-temp {
-        font-size: 14px;
-        font-weight: 500;
-    }
-
-    .hour-card .hour-rain {
-        display: none;
-    }
-
-    .hour-card.day-card .hour-rain {
-        display: block;
-        margin-top: 4px;
-        font-size: 9px;
-    }
-
-    /* Chart: на всю ширину экрана */
-
-    .side-column {
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-    }
-
-    .chart-card {
-        min-height: 0;
-        margin: 8px -24px 0;
-        padding: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .chart-card .section-heading {
-        display: none;
-    }
-
-    .chart-inner {
-        height: 230px;
-    }
-
-    .chart-label {
-        display: none;
-    }
-
-    .weekly-card {
-        padding: 20px 18px;
-        border-radius: 24px;
-        background: var(--card);
-        box-shadow: none;
-    }
-
-    .section-heading h2 {
-        font-size: 14px;
-    }
-
-    .footer {
-        font-size: 9px;
-    }
-}
-
-@media (max-width: 350px) {
-    .app {
-        padding-left: 16px;
-        padding-right: 16px;
-    }
-
-    .chart-card {
-        margin-left: -16px;
-        margin-right: -16px;
-    }
-
-    .hourly-list {
-        margin: 0 -16px;
-        padding: 0 16px;
-        gap: 8px;
-    }
-
-    .hour-card {
-        flex-basis: calc((100% - 24px) / 4);
-    }
-}
