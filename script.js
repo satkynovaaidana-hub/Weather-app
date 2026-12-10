@@ -437,4 +437,297 @@ function renderHourlyForecast() {
                 formatHour(hourly.time[index]),
                 info.kind,
                 `${Math.round(hourly.temperature_2m[index])}°`,
-                `Дождь
+                `Дождь ${rain ?? 0}%`
+            )
+        );
+    });
+}
+
+// RENDER NEXT THREE DAYS IN TAB
+
+function renderNextDays() {
+    const daily = weatherData.daily;
+
+    hourlyForecast.innerHTML = "";
+    hourlyForecast.scrollLeft = 0;
+
+    for (let i = 1; i <= 3; i++) {
+        const info = getWeatherInfo(daily.weather_code[i]);
+
+        hourlyForecast.appendChild(
+            createForecastCard(
+                formatDayShort(daily.time[i]),
+                info.kind,
+                `${Math.round(daily.temperature_2m_max[i])}°`,
+                `Мин. ${Math.round(daily.temperature_2m_min[i])}°`,
+                true
+            )
+        );
+    }
+}
+
+// RENDER DAILY FORECAST
+
+function renderDailyForecast() {
+    if (!weatherData) return;
+
+    const daily = weatherData.daily;
+
+    dailyForecast.innerHTML = "";
+
+    for (let i = 1; i <= 3; i++) {
+        const info = getWeatherInfo(daily.weather_code[i]);
+
+        const item = document.createElement("div");
+        item.className = "daily-item";
+
+        const day = document.createElement("span");
+        day.className = "daily-day";
+        day.textContent = formatDay(daily.time[i]);
+
+        const weather = document.createElement("div");
+        weather.className = "daily-weather";
+
+        const icon = document.createElement("span");
+        icon.className = "daily-icon";
+        icon.innerHTML = lineIcon(info.kind);
+
+        const description = document.createElement("span");
+        description.textContent = info.text;
+
+        weather.append(icon, description);
+
+        const temp = document.createElement("div");
+        temp.className = "daily-temp";
+
+        const max = Math.round(daily.temperature_2m_max[i]);
+        const min = Math.round(daily.temperature_2m_min[i]);
+
+        temp.innerHTML = `
+            ${max}° <span>${min}°</span>
+        `;
+
+        item.append(day, weather, temp);
+        dailyForecast.appendChild(item);
+    }
+}
+
+// TEMPERATURE CHART
+
+function smoothPath(points) {
+    let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i - 1] || points[i];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2] || p2;
+
+        const c1x = p1.x + (p2.x - p0.x) / 6;
+        const c1y = p1.y + (p2.y - p0.y) / 6;
+        const c2x = p2.x - (p3.x - p1.x) / 6;
+        const c2y = p2.y - (p3.y - p1.y) / 6;
+
+        path += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    }
+
+    return path;
+}
+
+function selectChartPoint(index) {
+    if (chartPoints.length === 0) return;
+
+    const dot = document.getElementById("chartDot");
+    const tip = document.getElementById("chartTip");
+
+    if (!dot || !tip) return;
+
+    const safeIndex = Math.max(0, Math.min(chartPoints.length - 1, index));
+    const point = chartPoints[safeIndex];
+
+    const left = (point.x / CHART_W) * 100;
+    const top = (point.y / CHART_H) * 100;
+
+    dot.style.left = `${left}%`;
+    dot.style.top = `${top}%`;
+
+    tip.style.left = `clamp(36px, ${left}%, calc(100% - 36px))`;
+    tip.style.top = `${top}%`;
+
+    tip.querySelector("span").textContent = point.time.replace(":", " : ");
+    tip.querySelector("strong").textContent = `${point.temp}°`;
+}
+
+function renderTemperatureChart() {
+    if (!weatherData) return;
+
+    const hourly = weatherData.hourly;
+    const today = weatherData.current.time.split("T")[0];
+
+    const values = hourly.time
+        .map((time, index) => ({
+            time,
+            temp: hourly.temperature_2m[index]
+        }))
+        .filter(item => item.time.startsWith(today));
+
+    if (values.length < 2) {
+        temperatureChart.innerHTML =
+            '<p class="empty">Недостаточно данных для графика.</p>';
+        return;
+    }
+
+    const top = 58;
+    const bottom = 150;
+
+    const temps = values.map(item => item.temp);
+    const min = Math.min(...temps);
+    const max = Math.max(...temps);
+
+    // Минимальный размах, чтобы ровная температура не давала плоскую линию
+    const span = Math.max(max - min, 6);
+    const low = (min + max) / 2 - span / 2;
+
+    chartPoints = values.map((item, index) => ({
+        x: (index / (values.length - 1)) * CHART_W,
+        y: bottom - ((item.temp - low) / span) * (bottom - top),
+        temp: Math.round(item.temp),
+        time: formatHour(item.time)
+    }));
+
+    const line = smoothPath(chartPoints);
+    const area = `${line} L ${CHART_W} ${CHART_H} L 0 ${CHART_H} Z`;
+
+    const labels = chartPoints
+        .map((point, index) => ({ point, index }))
+        .filter(item => item.index % 4 === 0)
+        .map(({ point }, number) => `
+            <span class="chart-label ${number === 0 ? "first" : ""}"
+                  style="left: ${(point.x / CHART_W) * 100}%">
+                ${point.time}
+            </span>
+        `)
+        .join("");
+
+    temperatureChart.innerHTML = `
+        <div class="chart-inner" id="chartInner">
+            <svg viewBox="0 0 ${CHART_W} ${CHART_H}"
+                 preserveAspectRatio="none"
+                 role="img"
+                 aria-label="График температуры по часам">
+                <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" style="stop-color: var(--chart-fill-top)"/>
+                        <stop offset="100%" style="stop-color: var(--chart-fill-bottom)"/>
+                    </linearGradient>
+                </defs>
+
+                <path d="${area}" fill="url(#chartGradient)"/>
+                <path class="chart-line" d="${line}"/>
+            </svg>
+
+            ${labels}
+
+            <div class="chart-dot" id="chartDot"></div>
+
+            <div class="chart-tip" id="chartTip">
+                <span></span>
+                <strong></strong>
+            </div>
+        </div>
+    `;
+
+    const currentHour = weatherData.current.time.slice(0, 13);
+
+    const currentIndex = Math.max(
+        0,
+        values.findIndex(item => item.time.slice(0, 13) === currentHour)
+    );
+
+    selectChartPoint(currentIndex);
+
+    const inner = document.getElementById("chartInner");
+
+    const pick = event => {
+        const rect = inner.getBoundingClientRect();
+        const share = (event.clientX - rect.left) / rect.width;
+
+        selectChartPoint(Math.round(share * (chartPoints.length - 1)));
+    };
+
+    inner.addEventListener("pointerdown", pick);
+
+    inner.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse" || event.buttons) {
+            pick(event);
+        }
+    });
+}
+
+// TABS
+
+tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        tabs.forEach(item => item.classList.remove("active"));
+
+        tab.classList.add("active");
+
+        activeTab = tab.dataset.tab;
+
+        renderHourlyForecast();
+    });
+});
+
+// CITY SEARCH
+
+searchToggle.addEventListener("click", () => {
+    const isOpen = header.classList.toggle("search-open");
+
+    searchToggle.setAttribute("aria-expanded", String(isOpen));
+
+    if (isOpen) {
+        cityInput.focus();
+    }
+});
+
+searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const city = cityInput.value.trim();
+
+    if (city.length < 2) {
+        statusElement.textContent = "Введи название города.";
+        statusElement.classList.add("error");
+        return;
+    }
+
+    getWeather(city);
+    cityInput.value = "";
+
+    header.classList.remove("search-open");
+    searchToggle.setAttribute("aria-expanded", "false");
+});
+
+// LIGHT AND DARK MODE
+
+function setTheme(theme) {
+    document.body.classList.toggle("dark", theme === "dark");
+
+    themeToggle.innerHTML = theme === "dark" ? SUN_ICON : MOON_ICON;
+
+    localStorage.setItem("weatherTheme", theme);
+}
+
+const savedTheme = localStorage.getItem("weatherTheme") || "light";
+
+setTheme(savedTheme);
+
+themeToggle.addEventListener("click", () => {
+    const isDark = document.body.classList.contains("dark");
+
+    setTheme(isDark ? "light" : "dark");
+});
+
+// START APP
+
+getWeather("Bishkek");
