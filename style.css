@@ -68,6 +68,32 @@ svg {
     display: block;
 }
 
+/* ЦВЕТА БОЛЬШОЙ ИКОНКИ ПОГОДЫ */
+
+.ic-cloud {
+    fill: var(--cloud);
+}
+
+.ic-cloud-stroke {
+    stroke: var(--cloud);
+}
+
+.ic-accent {
+    fill: var(--accent);
+}
+
+.ic-accent-stroke {
+    stroke: var(--accent);
+}
+
+.ic-drop {
+    fill: var(--drop);
+}
+
+.ic-drop-stroke {
+    stroke: var(--drop);
+}
+
 .app {
     width: min(1180px, calc(100% - 48px));
     margin: 0 auto;
@@ -233,12 +259,14 @@ svg {
 
 .weather-icon {
     width: 150px;
+    min-width: 150px;
     flex-shrink: 0;
 }
 
 .weather-icon svg {
     width: 100%;
     height: auto;
+    overflow: visible;
 }
 
 /* DETAILS */
@@ -655,3 +683,249 @@ svg {
         width: 2rem;
         height: 2rem;
     }
+
+    /* Main card */
+
+    .dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .main-column {
+        gap: 2rem;
+    }
+
+    .weather-card {
+        min-height: 14.9rem;
+        padding: 0 3rem 0 2.2rem;
+        border-radius: 2.6rem;
+        box-shadow: none;
+    }
+
+    .date {
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .description {
+        font-size: 1.4rem;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+    }
+
+    .temperature {
+        font-size: 4rem;
+        font-weight: 500;
+        letter-spacing: -0.1rem;
+    }
+
+    .feels-like {
+        display: none;
+    }
+
+    .weather-icon {
+        width: 9.2rem;
+        min-width: 9.2rem;
+    }
+
+    /* Details */
+
+    .details-card {
+        padding: 2rem 0.4rem 1.6rem;
+        border-radius: 2.4rem;
+        box-shadow: none;
+    }
+
+    .detail {
+        gap: 0.6rem;
+    }
+
+    .detail-icon svg {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .detail strong {
+        font-size: 1.4rem;
+        font-weight: 600;
+    }
+
+    .detail-label {
+        font-size: 1rem;
+    }
+
+    .detail-label .full {
+        display: none;
+    }
+
+    .detail-label .short {
+        display: inline;
+    }
+
+    /* Forecast: без карточки и заголовка, как в макете */
+
+    .forecast-section {
+        margin-top: 1.9rem;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .forecast-section .section-heading {
+        display: none;
+    }
+
+    .tabs {
+        gap: 1.7rem;
+        margin-bottom: 1.7rem;
+        border-bottom: none;
+    }
+
+    .tab {
+        padding-bottom: 1.4rem;
+        font-size: 1.4rem;
+    }
+
+    .tab.active::after {
+        width: 0.4rem;
+        height: 0.4rem;
+        bottom: 0.2rem;
+    }
+
+    .hourly-list {
+        display: flex;
+        gap: 1.3rem;
+        margin: 0 calc(-1 * var(--pad));
+        padding: 0 var(--pad);
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .hourly-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hourly-list .empty {
+        flex: 1;
+    }
+
+    .hour-card {
+        flex: 0 0 calc((100% - 3.9rem) / 4);
+        padding: 1.5rem 0 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    .hour-card .hour-time {
+        font-size: 1rem;
+        line-height: 1.2rem;
+        color: var(--text);
+    }
+
+    .hour-card .hour-icon {
+        margin: 1.1rem 0 1.4rem;
+    }
+
+    .hour-card .hour-icon svg {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+
+    .hour-card .hour-temp {
+        font-size: 1.4rem;
+        line-height: 1.7rem;
+        font-weight: 600;
+    }
+
+    .hour-card .hour-rain {
+        display: none;
+    }
+
+    .hour-card.day-card .hour-rain {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 0.9rem;
+    }
+
+    /* Chart: на всю ширину экрана */
+
+    .side-column {
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
+    }
+
+    .chart-card {
+        min-height: 0;
+        margin: 0.8rem calc(-1 * var(--pad)) 0;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .chart-card .section-heading {
+        display: none;
+    }
+
+    .chart-inner {
+        height: 23rem;
+    }
+
+    .chart-label {
+        display: none;
+    }
+
+    .chart-dot {
+        width: 1.6rem;
+        height: 1.6rem;
+        border-width: 0.3rem;
+    }
+
+    .chart-tip {
+        min-width: 6.2rem;
+        padding: 0.6rem 1rem 0.7rem;
+        border-radius: 1rem;
+        transform: translate(-50%, calc(-100% - 1.4rem));
+    }
+
+    .chart-tip span {
+        font-size: 0.9rem;
+    }
+
+    .chart-tip strong {
+        font-size: 1.3rem;
+    }
+
+    /* Ближайшие дни */
+
+    .weekly-card {
+        padding: 2rem 1.8rem;
+        border-radius: 2.4rem;
+        background: var(--card);
+        box-shadow: none;
+    }
+
+    .section-heading {
+        margin-bottom: 1.6rem;
+    }
+
+    .section-heading h2 {
+        font-size: 1.4rem;
+    }
+
+    .daily-item {
+        font-size: 1.2rem;
+    }
+
+    .daily-icon svg {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .footer {
+        font-size: 0.9rem;
+    }
+}
