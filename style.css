@@ -1,36 +1,57 @@
 :root {
     --background: #f3f3f3;
     --surface: #ffffff;
-    --card: #f8f8f8;
-    --text: #242424;
-    --muted: #858585;
-    --border: #eeeeee;
-    --accent: #e8b51a;
+    --card: #f7f7f7;
+    --text: #4f4f4f;
+    --muted: #8c8c8c;
+    --border: #ececec;
+    --accent: #f5b800;
+    --cloud: #c9c9c9;
+    --drop: #6fa8dc;
     --shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+
+    --chart-line: #9a9a9a;
+    --chart-fill-top: rgba(0, 0, 0, 0.09);
+    --chart-fill-bottom: rgba(0, 0, 0, 0);
+    --dot-fill: #7b7b7b;
+    --dot-ring: #ffffff;
+    --tip-bg: #ffffff;
+    --tip-text: #2b2b2b;
+    --tip-muted: #8c8c8c;
 }
 
 body.dark {
-    --background: #202020;
-    --surface: #252525;
+    --background: #212121;
+    --surface: #272727;
     --card: #333436;
     --text: #ffffff;
-    --muted: #aaaaaa;
+    --muted: #a0a0a0;
     --border: #414141;
-    --accent: #f4c52e;
+    --accent: #f6b800;
+    --cloud: #ffffff;
+    --drop: #7db4ee;
     --shadow: none;
+
+    --chart-line: #a3a3a3;
+    --chart-fill-top: rgba(255, 255, 255, 0.14);
+    --chart-fill-bottom: rgba(255, 255, 255, 0.01);
+    --dot-fill: #262626;
+    --dot-ring: #ffffff;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     min-height: 100vh;
+    overflow-x: hidden;
     background: var(--background);
     color: var(--text);
-    font-family: "Inter", sans-serif;
+    font-family: "Rubik", "Inter", system-ui, sans-serif;
     transition: background 0.3s, color 0.3s;
 }
 
@@ -41,6 +62,10 @@ input {
 
 button {
     cursor: pointer;
+}
+
+svg {
+    display: block;
 }
 
 .app {
@@ -68,7 +93,7 @@ button {
 
 .welcome h1 {
     font-size: 27px;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .header-actions {
@@ -98,13 +123,26 @@ button {
 }
 
 .search button {
+    flex-shrink: 0;
     width: 34px;
     height: 34px;
+    display: grid;
+    place-items: center;
     border: none;
     border-radius: 50%;
     background: var(--card);
     color: var(--text);
-    font-size: 23px;
+}
+
+.search button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.icon-btn {
+    display: grid;
+    place-items: center;
+    color: var(--text);
 }
 
 .theme-toggle {
@@ -113,17 +151,26 @@ button {
     border: 1px solid var(--border);
     border-radius: 50%;
     background: var(--surface);
-    color: var(--text);
-    font-size: 21px;
+}
+
+.theme-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+.search-toggle {
+    display: none;
 }
 
 /* STATUS */
 
 .status {
-    min-height: 20px;
-    margin-bottom: 12px;
     color: var(--muted);
     font-size: 13px;
+}
+
+.status:not(:empty) {
+    margin-bottom: 12px;
 }
 
 .status.error {
@@ -167,15 +214,15 @@ button {
 
 .description {
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 500;
     margin-bottom: 10px;
 }
 
 .temperature {
     font-size: clamp(54px, 7vw, 76px);
     line-height: 1;
-    letter-spacing: -4px;
-    font-weight: 700;
+    letter-spacing: -2px;
+    font-weight: 500;
 }
 
 .feels-like {
@@ -185,8 +232,13 @@ button {
 }
 
 .weather-icon {
-    font-size: 100px;
-    padding: 10px;
+    width: 150px;
+    flex-shrink: 0;
+}
+
+.weather-icon svg {
+    width: 100%;
+    height: auto;
 }
 
 /* DETAILS */
@@ -210,16 +262,25 @@ button {
 
 .detail-icon {
     color: var(--muted);
-    font-size: 24px;
+}
+
+.detail-icon svg {
+    width: 24px;
+    height: 24px;
 }
 
 .detail strong {
     font-size: 15px;
+    font-weight: 500;
 }
 
-.detail span:last-child {
+.detail-label {
     color: var(--muted);
     font-size: 11px;
+}
+
+.detail-label .short {
+    display: none;
 }
 
 /* FORECAST */
@@ -239,7 +300,7 @@ button {
 
 .section-heading h2 {
     font-size: 17px;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .tabs {
@@ -260,7 +321,7 @@ button {
 
 .tab.active {
     color: var(--text);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .tab.active::after {
@@ -295,13 +356,19 @@ button {
 }
 
 .hour-card .hour-icon {
-    font-size: 23px;
+    display: grid;
+    place-items: center;
     margin: 12px 0;
+}
+
+.hour-card .hour-icon svg {
+    width: 23px;
+    height: 23px;
 }
 
 .hour-card .hour-temp {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 500;
 }
 
 .hour-card .hour-rain {
@@ -318,21 +385,96 @@ button {
 
 .chart {
     width: 100%;
-    min-height: 190px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
-.chart svg {
+.chart-inner {
+    position: relative;
     width: 100%;
-    height: 190px;
+    height: 200px;
+    touch-action: pan-y;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.chart-inner svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: visible;
 }
 
+.chart-line {
+    fill: none;
+    stroke: var(--chart-line);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
 .chart-label {
-    fill: var(--muted);
+    position: absolute;
+    bottom: 6px;
+    transform: translateX(-50%);
+    color: var(--muted);
     font-size: 10px;
+    pointer-events: none;
+}
+
+.chart-label.first {
+    transform: none;
+}
+
+.chart-dot {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--dot-fill);
+    border: 3px solid var(--dot-ring);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.chart-tip {
+    position: absolute;
+    min-width: 62px;
+    padding: 6px 10px 7px;
+    border-radius: 10px;
+    background: var(--tip-bg);
+    color: var(--tip-text);
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    transform: translate(-50%, calc(-100% - 14px));
+    pointer-events: none;
+}
+
+.chart-tip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--tip-bg);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.chart-tip span {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--tip-muted);
+    font-size: 9px;
+}
+
+.chart-tip strong {
+    font-size: 13px;
+    font-weight: 600;
 }
 
 /* DAILY FORECAST */
@@ -362,13 +504,14 @@ button {
     justify-self: center;
 }
 
-.daily-weather span:first-child {
-    font-size: 20px;
+.daily-icon svg {
+    width: 20px;
+    height: 20px;
 }
 
 .daily-temp {
     text-align: right;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .daily-temp span {
@@ -411,56 +554,88 @@ button {
     }
 }
 
-/* MOBILE */
+/* MOBILE: макет Figma 390px */
 
 @media (max-width: 600px) {
-    body {
-        background: var(--background);
+    :root {
+        --background: #ffffff;
     }
 
     .app {
         width: 100%;
-        max-width: 440px;
-        padding: 24px 18px 30px;
+        max-width: 430px;
+        padding: calc(22px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
     }
+
+    /* Header */
 
     .header {
+        flex-wrap: wrap;
         align-items: flex-start;
-        margin-bottom: 24px;
+        gap: 0 8px;
+        margin-bottom: 32px;
     }
 
-    .welcome h1 {
-        font-size: 21px;
+    .header-actions {
+        display: contents;
+    }
+
+    .welcome {
+        flex: 1;
+        min-width: 0;
     }
 
     .welcome span {
         font-size: 10px;
+        margin-bottom: 4px;
     }
 
-    .header-actions {
-        gap: 7px;
+    .welcome h1 {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .country {
+        display: none;
+    }
+
+    .icon-btn,
+    .theme-toggle,
+    .search-toggle {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text);
+    }
+
+    .icon-btn svg {
+        width: 20px;
+        height: 20px;
     }
 
     .search {
-        width: 145px;
-        padding-left: 10px;
+        display: none;
+        order: 5;
+        width: 100%;
+        margin-top: 16px;
+        padding: 4px 6px 4px 14px;
+        border: none;
+        border-radius: 14px;
+        background: var(--card);
     }
 
-    .search input {
-        font-size: 11px;
+    .header.search-open .search {
+        display: flex;
     }
 
     .search button {
-        width: 29px;
-        height: 29px;
-        font-size: 19px;
+        background: transparent;
     }
 
-    .theme-toggle {
-        width: 36px;
-        height: 36px;
-        font-size: 17px;
-    }
+    /* Main card */
 
     .dashboard {
         display: flex;
@@ -469,106 +644,160 @@ button {
     }
 
     .main-column {
-        gap: 18px;
+        gap: 20px;
     }
 
     .weather-card {
-        min-height: 155px;
-        padding: 22px 20px;
-        border-radius: 25px;
+        min-height: 149px;
+        padding: 0 30px 0 22px;
+        border-radius: 26px;
+        box-shadow: none;
     }
 
     .date {
         font-size: 10px;
-        margin-bottom: 7px;
-    }
-
-    .description {
-        font-size: 13px;
         margin-bottom: 8px;
     }
 
+    .description {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
     .temperature {
-        font-size: 43px;
-        letter-spacing: -2px;
+        font-size: 40px;
+        font-weight: 500;
+        letter-spacing: -1px;
     }
 
     .feels-like {
-        font-size: 10px;
-        margin-top: 7px;
+        display: none;
     }
 
     .weather-icon {
-        font-size: 66px;
-        padding: 0;
+        width: 92px;
     }
 
+    /* Details */
+
     .details-card {
-        border-radius: 22px;
-        padding: 18px 5px;
+        padding: 20px 4px 16px;
+        border-radius: 24px;
+        box-shadow: none;
     }
 
     .detail {
         gap: 6px;
     }
 
-    .detail-icon {
-        font-size: 20px;
+    .detail-icon svg {
+        width: 18px;
+        height: 18px;
     }
 
     .detail strong {
-        font-size: 12px;
+        font-size: 13px;
+        font-weight: 500;
     }
 
-    .detail span:last-child {
-        font-size: 9px;
+    .detail-label {
+        font-size: 10px;
     }
 
-    .forecast-section,
-    .chart-card,
-    .weekly-card {
-        padding: 19px 15px;
-        border-radius: 22px;
+    .detail-label .full {
+        display: none;
     }
 
-    .section-heading h2 {
-        font-size: 15px;
+    .detail-label .short {
+        display: inline;
+    }
+
+    /* Forecast: без карточки и заголовка, как в макете */
+
+    .forecast-section {
+        margin-top: 19px;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .forecast-section .section-heading {
+        display: none;
     }
 
     .tabs {
-        gap: 20px;
+        gap: 17px;
+        margin-bottom: 17px;
+        border-bottom: none;
     }
 
     .tab {
-        font-size: 12px;
-    }
-
-    .hourly-list {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 7px;
-    }
-
-    .hour-card {
-        padding: 13px 4px;
-        border-radius: 14px;
-    }
-
-    .hour-card .hour-time {
-        font-size: 9px;
-    }
-
-    .hour-card .hour-icon {
-        font-size: 19px;
-        margin: 10px 0;
-    }
-
-    .hour-card .hour-temp {
+        padding-bottom: 14px;
         font-size: 13px;
     }
 
+    .tab.active::after {
+        width: 4px;
+        height: 4px;
+        bottom: 2px;
+    }
+
+    .hourly-list {
+        display: flex;
+        gap: 12px;
+        margin: 0 -24px;
+        padding: 0 24px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .hourly-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .hourly-list .empty {
+        flex: 1;
+    }
+
+    .hour-card {
+        flex: 0 0 calc((100% - 36px) / 4);
+        padding: 16px 0 14px;
+        border-radius: 18px;
+    }
+
+    .hour-card .hour-time {
+        font-size: 10px;
+        color: var(--text);
+    }
+
+    .hour-card .hour-icon {
+        margin: 10px 0;
+    }
+
+    .hour-card .hour-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .hour-card .hour-temp {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
     .hour-card .hour-rain {
+        display: none;
+    }
+
+    .hour-card.day-card .hour-rain {
+        display: block;
+        margin-top: 4px;
         font-size: 9px;
     }
+
+    /* Chart: на всю ширину экрана */
 
     .side-column {
         display: flex;
@@ -577,11 +806,35 @@ button {
     }
 
     .chart-card {
-        min-height: 240px;
+        min-height: 0;
+        margin: 8px -24px 0;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
-    .chart svg {
-        height: 160px;
+    .chart-card .section-heading {
+        display: none;
+    }
+
+    .chart-inner {
+        height: 230px;
+    }
+
+    .chart-label {
+        display: none;
+    }
+
+    .weekly-card {
+        padding: 20px 18px;
+        border-radius: 24px;
+        background: var(--card);
+        box-shadow: none;
+    }
+
+    .section-heading h2 {
+        font-size: 14px;
     }
 
     .footer {
@@ -591,19 +844,22 @@ button {
 
 @media (max-width: 350px) {
     .app {
-        padding-left: 12px;
-        padding-right: 12px;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
-    .search {
-        width: 125px;
+    .chart-card {
+        margin-left: -16px;
+        margin-right: -16px;
     }
 
     .hourly-list {
-        gap: 5px;
+        margin: 0 -16px;
+        padding: 0 16px;
+        gap: 8px;
     }
 
-    .tabs {
-        gap: 13px;
+    .hour-card {
+        flex-basis: calc((100% - 24px) / 4);
     }
 }
